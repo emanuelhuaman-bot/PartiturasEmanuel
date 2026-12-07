@@ -1,0 +1,869 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><title>Partituras Emanuelhg21</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&amp;family=Work+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+/* Layout: cartel de fiesta patronal arriba, catálogo en rejilla de fichas tipo "parte de atril", carrito lateral */
+:root {
+  --bg: #F6F5F8;
+  --surface: #FFFFFF;
+  --ink: #1C1626;
+  --muted: #625A70;
+  --line: #DEDAE4;
+  --accent: #B3124E;        /* cochinilla */
+  --accent-ink: #FFFFFF;
+  --ochre: #C98A12;
+  --ochre-soft: #FBF1DC;
+  --chip: #EEEAF2;
+  --hero-bg: #1C1626;
+  --hero-fg: #F6F5F8;
+  --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --body: "Work Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15111C; --surface: #1F1929; --ink: #F1EEF5; --muted: #A9A1B6; --line: #352D42;
+    --accent: #E5487F; --accent-ink: #15111C; --ochre: #E6AA3C; --ochre-soft: #2B2214;
+    --chip: #2A2236; --hero-bg: #0E0B13; --hero-fg: #F1EEF5; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15111C; --surface: #1F1929; --ink: #F1EEF5; --muted: #A9A1B6; --line: #352D42;
+  --accent: #E5487F; --accent-ink: #15111C; --ochre: #E6AA3C; --ochre-soft: #2B2214;
+  --chip: #2A2236; --hero-bg: #0E0B13; --hero-fg: #F1EEF5; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Hero */
+.hero { background: var(--hero-bg); color: var(--hero-fg); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 2.25rem); padding-bottom: 2rem; position: relative; overflow: hidden; }
+.staff { position: absolute; inset: auto 0 18px 0; height: 44px; opacity: .14; background: repeating-linear-gradient(to bottom, currentColor 0 1px, transparent 1px 11px); pointer-events: none; }
+.hero-inner { display: grid; gap: 1rem; position: relative; }
+.brand { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ochre); }
+.hero h1 { font-family: var(--display); font-weight: 900; font-size: clamp(2.6rem, 8vw, 5.2rem); line-height: .92; margin: 0; text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero p { margin: 0; max-width: 58ch; color: color-mix(in srgb, var(--hero-fg) 78%, transparent); font-size: 1.05rem; }
+.stats { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; font-family: var(--mono); font-size: 13px; color: color-mix(in srgb, var(--hero-fg) 70%, transparent); }
+.stats b { color: var(--hero-fg); font-weight: 500; }
+
+/* Notice */
+.notice { margin-top: 1.25rem; background: var(--ochre-soft); border: 1px solid color-mix(in srgb, var(--ochre) 45%, transparent); color: var(--ink); padding: .7rem 1rem; border-radius: 8px; font-size: 14px; }
+
+/* Toolbar */
+.toolbar { display: grid; gap: .9rem; padding-block: 1.25rem .5rem; }
+.search { display: flex; align-items: center; gap: .5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0 .9rem; }
+.search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: inherit; padding: .75rem 0; outline: none; }
+.search svg { flex: none; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chip { border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: .4rem .8rem; border-radius: 999px; font-size: 14px; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.count { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+
+/* Main layout */
+.main { display: grid; gap: 1.5rem; grid-template-columns: 1fr; padding-bottom: 6rem; }
+@media (min-width: 960px) { .main { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; } }
+
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1rem .9rem; display: flex; flex-direction: column; gap: .55rem; min-width: 0; }
+.card-top { display: flex; justify-content: space-between; gap: .5rem; align-items: baseline; }
+.genre { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.key { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.card h3 { font-family: var(--display); font-weight: 800; font-size: 1.55rem; line-height: 1.05; margin: 0; text-transform: uppercase; text-wrap: balance; }
+.card p { margin: 0; color: var(--muted); font-size: 14px; flex: 1; }
+.tags { display: flex; flex-wrap: wrap; gap: .3rem; }
+.tag { background: var(--chip); color: var(--ink); font-size: 12px; padding: .15rem .5rem; border-radius: 4px; }
+.card-foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding-top: .6rem; border-top: 1px dashed var(--line); }
+.price { font-family: var(--display); font-weight: 800; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.price small { font-family: var(--mono); font-weight: 400; font-size: 12px; color: var(--muted); margin-right: 2px; }
+.add { border: 0; background: var(--accent); color: var(--accent-ink); padding: .5rem .9rem; border-radius: 8px; font-weight: 600; font-size: 14px; }
+.add.in { background: var(--chip); color: var(--ink); }
+.empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 3rem 1rem; border: 1px dashed var(--line); border-radius: 10px; }
+
+/* Cart */
+.cart { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem; display: grid; gap: .9rem; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); min-width: 0; }
+.cart h2 { font-family: var(--display); font-weight: 800; font-size: 1.6rem; text-transform: uppercase; margin: 0; }
+.cart ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; max-height: 40vh; overflow-y: auto; }
+.cart li { display: flex; gap: .5rem; align-items: baseline; justify-content: space-between; font-size: 14px; }
+.cart li span:first-child { min-width: 0; }
+.cart li .x { border: 0; background: none; color: var(--muted); padding: 0 .25rem; font-size: 16px; line-height: 1; }
+.cart li .p { font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.cart-empty { color: var(--muted); font-size: 14px; margin: 0; }
+.total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); padding-top: .7rem; }
+.total b { font-family: var(--display); font-size: 1.8rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.wa { display: block; text-align: center; text-decoration: none; background: #1F8A4C; color: #fff; padding: .8rem; border-radius: 10px; font-weight: 600; }
+.wa[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+.pay { background: var(--chip); border-radius: 10px; padding: .8rem .9rem; font-size: 14px; display: grid; gap: .35rem; }
+.pay strong { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+.pay ol { margin: 0; padding-left: 1.1rem; color: var(--muted); }
+.num { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.num code { font-family: var(--mono); font-size: 15px; color: var(--ink); user-select: all; }
+.code-box { border: 2px dashed var(--accent); border-radius: 10px; padding: .7rem .9rem; display: grid; gap: .25rem; text-align: center; }
+.code-box span { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.code-box .code { font-family: var(--mono); font-size: 1.6rem; font-weight: 500; letter-spacing: .12em; color: var(--accent); user-select: all; }
+.code-box small { color: var(--muted); font-size: 12.5px; }
+.qr { display: grid; justify-items: center; gap: .3rem; }
+.qr img { width: 230px; max-width: 100%; border-radius: 12px; }
+.copy { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 6px; padding: .15rem .5rem; font-size: 12px; }
+.buy { border: 0; background: var(--accent); color: var(--accent-ink); padding: .85rem; border-radius: 10px; font-weight: 600; font-size: 16px; width: 100%; }
+.buy:disabled { opacity: .4; cursor: not-allowed; }
+
+/* Ventana de pago */
+.overlay { position: fixed; inset: 0; background: rgba(14, 11, 19, .6); z-index: 20; display: grid; place-items: center; padding: calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); overflow-y: auto; }
+.modal { background: var(--surface); color: var(--ink); border-radius: 14px; width: 100%; max-width: 420px; padding: 1.25rem; display: grid; gap: 1rem; position: relative; }
+.modal h2 { font-family: var(--display); font-weight: 900; font-size: 1.9rem; text-transform: uppercase; margin: 0; line-height: 1; }
+.close { position: absolute; top: .6rem; right: .6rem; border: 0; background: var(--chip); color: var(--ink); width: 34px; height: 34px; border-radius: 50%; font-size: 18px; line-height: 1; }
+.amount { display: flex; justify-content: space-between; align-items: baseline; background: var(--chip); border-radius: 10px; padding: .7rem .9rem; }
+.amount b { font-family: var(--display); font-size: 2.2rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--accent); }
+.qr-ph { width: 180px; aspect-ratio: 1; max-width: 100%; border: 2px dashed var(--line); border-radius: 10px; display: grid; place-items: center; text-align: center; color: var(--muted); font-size: 13px; padding: 1rem; }
+.steps { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; font-size: 14px; color: var(--muted); }
+.steps b { color: var(--ink); }
+
+/* Floating cart button on mobile */
+.fab { position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); border: 0; border-radius: 999px; padding: .8rem 1.1rem; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.25); z-index: 5; }
+@media (min-width: 960px) { .fab { display: none; } }
+
+/* Pedidos de temas */
+.request { border-top: 1px solid var(--line); padding-block: 2.5rem 3rem; }
+.request-grid { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
+@media (min-width: 860px) { .request-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: start; } }
+.request h2 { font-family: var(--display); font-weight: 900; font-size: clamp(2rem, 5vw, 3rem); line-height: .95; text-transform: uppercase; margin: 0 0 .6rem; text-wrap: balance; }
+.request h2 em { font-style: normal; color: var(--accent); }
+.request-intro p { margin: 0 0 .6rem; color: var(--muted); max-width: 46ch; }
+.request-intro ul { margin: 0; padding-left: 1.1rem; color: var(--muted); font-size: 14px; display: grid; gap: .25rem; }
+.form { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem; display: grid; gap: .85rem; min-width: 0; }
+.row2 { display: grid; gap: .85rem; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.field { display: grid; gap: .3rem; min-width: 0; }
+.field label { font-size: 13px; font-weight: 600; }
+.field label small { font-weight: 400; color: var(--muted); }
+.field input, .field select, .field textarea { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: .6rem .7rem; width: 100%; min-width: 0; }
+.field textarea { min-height: 84px; resize: vertical; }
+.hint { font-size: 13px; color: var(--muted); margin: 0; }
+.req-send { display: block; text-align: center; text-decoration: none; background: var(--accent); color: var(--accent-ink); padding: .8rem; border-radius: 10px; font-weight: 600; }
+.req-send[aria-disabled="true"] { opacity: .4; pointer-events: none; }
+.hero-link { color: var(--hero-fg); text-decoration: underline; text-underline-offset: 3px; }
+
+.play { justify-self: start; display: inline-flex; align-items: center; gap: .4rem; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: .3rem .8rem .3rem .6rem; font-size: 13px; font-weight: 600; }
+.play[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.play .ico { font-size: 11px; width: 1em; text-align: center; }
+.audio-tag { color: var(--accent); }
+.prog { height: 6px; background: var(--chip); border-radius: 3px; overflow: hidden; }
+.prog > i { display: block; height: 100%; width: 0; background: var(--accent); }
+
+.tools-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+.sort { display: flex; align-items: center; gap: .4rem; font-size: 13px; color: var(--muted); }
+.sort select { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .35rem .6rem; }
+.hot { font-family: var(--mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; background: var(--ochre-soft); color: var(--ink); border: 1px solid color-mix(in srgb, var(--ochre) 55%, transparent); border-radius: 4px; padding: .05rem .4rem; white-space: nowrap; }
+
+/* Panel de administración */
+.admin-btn { justify-self: start; border: 1px solid color-mix(in srgb, var(--hero-fg) 45%, transparent); background: transparent; color: var(--hero-fg); border-radius: 8px; padding: .45rem .9rem; font-size: 14px; font-weight: 600; }
+.modal.admin { max-width: 760px; align-self: start; }
+.adm-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; background: var(--ochre-soft); border: 1px solid color-mix(in srgb, var(--ochre) 45%, transparent); border-radius: 10px; padding: .6rem .8rem; font-size: 14px; }
+.adm-bar .buy { width: auto; padding: .55rem 1rem; font-size: 14px; }
+.adm-sec { border: 1px solid var(--line); border-radius: 10px; padding: .8rem .9rem; display: grid; gap: .7rem; min-width: 0; }
+.adm-sec summary { cursor: pointer; font-weight: 600; }
+.adm-sec h3 { margin: 0; font-size: 15px; }
+.adm-sec[open] > summary { margin-bottom: .7rem; }
+.adm-form { display: grid; gap: .7rem; }
+.adm-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.ghost { border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: .5rem .9rem; border-radius: 8px; font-size: 14px; }
+.check { display: flex; gap: .5rem; align-items: center; font-size: 14px; }
+.adm-sec textarea, .adm-sec > input { font: inherit; font-family: var(--mono); font-size: 13px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: .6rem .7rem; width: 100%; min-width: 0; }
+.adm-sec > input { font-family: var(--body); font-size: 15px; }
+.adm-list { list-style: none; margin: 0; padding: 0; display: grid; max-height: 50vh; overflow-y: auto; border-top: 1px solid var(--line); }
+.adm-list li { display: flex; gap: .6rem; align-items: center; justify-content: space-between; padding: .5rem 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.adm-list li > span { min-width: 0; overflow-wrap: anywhere; }
+.adm-list small { color: var(--muted); }
+.adm-list .btns { display: flex; gap: .3rem; flex: none; }
+.adm-list .btns button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 6px; padding: .25rem .55rem; font-size: 13px; }
+.adm-list .btns .danger { color: var(--accent); }
+.msg-ok { color: #1F8A4C; }
+.msg-err { color: var(--accent); }
+
+footer { border-top: 1px solid var(--line); padding-block: 1.5rem; color: var(--muted); font-size: 13px; }
+@media (prefers-reduced-motion: no-preference) { .add, .chip { transition: background .15s, color .15s; } }
+</style>
+
+<header class="hero">
+  <div class="staff" aria-hidden="true"></div>
+  <div class="wrap hero-inner">
+    <div class="brand">Emanuelhg21 · Arreglos y métodos</div>
+    <h1>Partituras de música <em>folclórica</em></h1>
+    <p>Arreglos para saxo, tenor y violín, y métodos para orquesta típica, banda y digital. Elige tus partituras, paga con el QR de Yape y recibe tus PDF por WhatsApp.</p>
+    <div class="stats"><span><b>+500</b> arreglos</span><span><b>PDF</b> listo para imprimir</span><span><b>Yape · Plin</b></span><a class="hero-link" href="#pedidos">¿No encuentras un tema? Pídelo</a></div>
+    <button class="admin-btn" id="adminBtn" type="button" hidden="">Administrar catálogo</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="notice" id="notice"><strong>Catálogo de muestra.</strong> Estas fichas son ejemplos para ver cómo queda la tienda. Se reemplazan con tus partituras, precios y número reales.</div>
+
+  <section class="toolbar" aria-label="Buscar y filtrar">
+    <label class="search" for="q">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input id="q" type="search" placeholder="Busca por título, género o tonalidad (ej. huayno, Sib)" autocomplete="off">
+    </label>
+    <div class="chips" id="chips" role="group" aria-label="Género"></div>
+    <div class="chips" id="chipsInst" role="group" aria-label="Instrumento" hidden=""></div>
+    <div class="tools-row">
+      <div class="count" id="count"></div>
+      <label class="sort" for="orden">Ordenar por
+        <select id="orden"><option value="pop">Más populares</option><option value="az">Nombre (A–Z)</option><option value="precio">Precio más bajo</option></select>
+      </label>
+    </div>
+  </section>
+
+  <div class="main">
+    <div class="col" style="display:grid;gap:1rem;min-width:0">
+      <section class="grid" id="grid" aria-label="Partituras"></section>
+      <button class="ghost" id="more" type="button" hidden="" style="justify-self:center"></button>
+    </div>
+
+    <aside class="cart" id="cart" aria-label="Tu pedido">
+      <h2>Tu pedido</h2>
+      <ul id="cartList"></ul>
+      <p class="cart-empty" id="cartEmpty">Aún no agregas partituras. Toca «Agregar» en las que quieras.</p>
+      <div class="total"><span>Total</span><b id="total">S/ 0</b></div>
+      <button class="buy" id="buy" type="button" disabled="">Comprar</button>
+      <div class="pay">
+        <strong>Cómo comprar</strong>
+        <ol>
+          <li>Toca «Comprar» y paga con el QR de Yape.</li>
+          <li>Escribe tu código de pago en el mensaje del Yape.</li>
+          <li>Envía la captura por WhatsApp y recibes tus PDF.</li>
+        </ol>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<section class="request" id="pedidos" aria-labelledby="reqTitle">
+  <div class="wrap request-grid">
+    <div class="request-intro">
+      <h2 id="reqTitle">Pide tu <em>tema</em></h2>
+      <p>¿Buscas un huayno, una morenada o un carnaval que no está en el catálogo? Déjame el tema y lo arreglo para tu instrumento o tu agrupación.</p>
+      <ul>
+        <li>Te respondo por WhatsApp con el precio y el plazo.</li>
+        <li>Si tienes un audio o video del tema, mándalo en el mismo chat.</li>
+        <li>Los temas más pedidos se suman al catálogo.</li>
+      </ul>
+    </div>
+    <form class="form" id="reqForm" novalidate="">
+      <div class="row2">
+        <div class="field"><label for="rTema">Tema</label><input id="rTema" type="text" placeholder="Ej.: Mix de huaynos ayacuchanos" autocomplete="off" required=""></div>
+        <div class="field"><label for="rAutor">Intérprete o agrupación <small>(opcional)</small></label><input id="rAutor" type="text" placeholder="Quién lo toca o canta" autocomplete="off"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="rInst">Para</label>
+          <select id="rInst">
+            <option>Saxo alto</option><option>Saxo tenor</option><option>Violín</option>
+            <option>Orquesta típica</option><option>Banda</option><option>Banda digital</option><option>Otro</option>
+          </select>
+        </div>
+        <div class="field"><label for="rTono">Tonalidad <small>(opcional)</small></label><input id="rTono" type="text" placeholder="Ej.: Sib, igual al original" autocomplete="off"></div>
+      </div>
+      <div class="field"><label for="rLink">Enlace del tema <small>(YouTube, Facebook o TikTok, opcional)</small></label><input id="rLink" type="url" placeholder="https://" autocomplete="off"></div>
+      <div class="field"><label for="rNota">Detalles <small>(opcional)</small></label><textarea id="rNota" placeholder="Ej.: con segunda voz, para fiesta de agosto, nivel intermedio"></textarea></div>
+      <div class="field"><label for="rNombre">Tu nombre</label><input id="rNombre" type="text" placeholder="Para saber a quién respondo" autocomplete="name"></div>
+      <a class="req-send" id="reqSend" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar pedido por WhatsApp</a>
+      <p class="hint" id="reqHint">Escribe el nombre del tema para enviar tu pedido.</p>
+    </form>
+  </div>
+</section>
+
+<div class="overlay" id="payModal" hidden="">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+    <button class="close" id="closeModal" type="button" aria-label="Cerrar">×</button>
+    <h2 id="payTitle">Paga con Yape</h2>
+    <div class="amount"><span>Monto exacto</span><b id="mTotal">S/ 0</b></div>
+    <div class="qr">
+      <img id="qrImg" alt="QR de Yape para pagar a Emanuel H." hidden="">
+      <div class="qr-ph" id="qrPh">Aquí aparecerá el QR de tu Yape</div>
+      <div class="num"><small>o yapea / plinea al</small><code id="payNum">992 131 415</code><button class="copy" id="copyBtn" type="button">Copiar</button></div>
+    </div>
+    <div class="code-box">
+      <span>Tu código de pago</span>
+      <div class="code" id="payCode">—</div>
+      <button class="copy" id="copyCode" type="button" style="justify-self:center">Copiar código</button>
+      <small>Escríbelo en el mensaje del Yape al pagar.</small>
+    </div>
+    <ol class="steps">
+      <li>Escanea el QR desde tu app de Yape y paga <b>el monto exacto</b>.</li>
+      <li>Pega tu <b>código de pago</b> en el mensaje.</li>
+      <li>Toca el botón de abajo y envía la captura del pago.</li>
+    </ol>
+    <a class="wa" id="wa" href="#" target="_blank" rel="noopener">Ya pagué: enviar captura por WhatsApp</a>
+  </div>
+</div>
+
+<div class="overlay" id="adminModal" hidden="">
+  <div class="modal admin" role="dialog" aria-modal="true" aria-labelledby="admTitle">
+    <button class="close" id="closeAdmin" type="button" aria-label="Cerrar">×</button>
+    <h2 id="admTitle">Administrar catálogo</h2>
+    <div class="adm-bar"><span id="admStatus">Sin cambios por publicar</span><button class="buy" id="admPublish" type="button" disabled="">Publicar cambios</button></div>
+    <p class="hint">Solo tú ves este panel. Tus clientes verán los cambios cuando toques «Publicar cambios».</p>
+
+    <details class="adm-sec" id="secForm" open="">
+      <summary id="formSummary">Agregar tema</summary>
+      <form class="adm-form" id="admForm" novalidate="">
+        <div class="row2">
+          <div class="field"><label for="aTitulo">Título</label><input id="aTitulo" type="text" autocomplete="off" placeholder="Ej.: Valicha"></div>
+          <div class="field"><label for="aGenero">Género</label><input id="aGenero" type="text" autocomplete="off" placeholder="Huayno, morenada, carnaval…"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="aInst">Instrumento o formato</label><input id="aInst" type="text" list="instList" autocomplete="off" placeholder="Elige o escribe"></div>
+          <div class="field"><label for="aTono">Tonalidad <small>(opcional)</small></label><input id="aTono" type="text" autocomplete="off" placeholder="Mib, Sib, Do…"></div>
+          <div class="field"><label for="aPrecio">Precio (S/)</label><input id="aPrecio" type="number" min="0" step="0.5" inputmode="decimal" placeholder="10"></div>
+        </div>
+        <div class="field"><label for="aFormato">Incluye <small>(separa con comas, opcional)</small></label><input id="aFormato" type="text" autocomplete="off" placeholder="Melodía, 2da voz, Score, Partes"></div>
+        <div class="field"><label for="aDesc">Descripción corta</label><textarea id="aDesc" placeholder="Qué trae el arreglo, nivel, para qué ocasión"></textarea></div>
+        <div class="field" id="audioField">
+          <label for="aAudio">Audio de muestra <small>(opcional; se guardan 30 segundos)</small></label>
+          <input id="aAudio" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.opus,video/mp4">
+          <div class="adm-actions">
+            <label class="hint" for="aDesde">Empieza en el segundo</label>
+            <input id="aDesde" type="number" min="0" step="1" value="0" inputmode="numeric" style="width: 90px">
+            <button class="ghost" id="aAudioBtn" type="button">Preparar audio</button>
+            <button class="ghost" id="aAudioQuitar" type="button" hidden="">Quitar audio</button>
+          </div>
+          <div class="prog" id="aProg" hidden=""><i id="aProgBar"></i></div>
+          <audio id="aAudioPrev" controls="" preload="none" hidden=""></audio>
+          <span class="hint" id="aAudioMsg" role="status"></span>
+        </div>
+        <div class="adm-actions">
+          <button class="add" id="admSubmit" type="submit">Agregar al catálogo</button>
+          <button class="ghost" id="admCancel" type="button" hidden="">Cancelar edición</button>
+          <span class="hint" id="admMsg" role="status"></span>
+        </div>
+      </form>
+    </details>
+
+    <details class="adm-sec">
+      <summary>Importar varios temas desde Excel</summary>
+      <p class="hint">Ordena las columnas en Excel así: <b>Título · Género · Instrumento · Tonalidad · Precio · Descripción</b>. Selecciona las filas, cópialas y pégalas aquí. La fila de encabezados se ignora sola.</p>
+      <textarea id="impText" rows="6" placeholder="Valicha	Huayno	Saxo alto	Mib	10	Melodía y segunda voz"></textarea>
+      <label class="check" for="impReplace"><input type="checkbox" id="impReplace"> Borrar todo el catálogo actual antes de importar</label>
+      <div class="adm-actions"><button class="add" id="impBtn" type="button">Importar temas</button><span class="hint" id="impMsg" role="status"></span></div>
+    </details>
+
+    <details class="adm-sec">
+      <summary>Datos de pago y contacto</summary>
+      <div class="row2">
+        <div class="field"><label for="cWa">Tu WhatsApp</label><input id="cWa" type="tel" inputmode="tel" autocomplete="off" placeholder="987 654 321"></div>
+        <div class="field"><label for="cYape">Número de Yape que verán tus clientes</label><input id="cYape" type="tel" inputmode="tel" autocomplete="off" placeholder="987 654 321"></div>
+      </div>
+      <div class="adm-actions"><button class="add" id="cfgBtn" type="button">Guardar datos</button><span class="hint" id="cfgMsg" role="status"></span></div>
+    </details>
+
+    <details class="adm-sec">
+      <summary>Registrar ventas (para ordenar por popularidad)</summary>
+      <p class="hint">Cuando confirmes un pago, copia el mensaje de pedido que te llegó por WhatsApp y pégalo aquí. Se suma una venta a cada partitura del pedido. También puedes usar los botones <b>+1</b> y <b>−1</b> de la lista.</p>
+      <textarea id="ventaText" rows="5" placeholder="Hola Emanuelhg21, ya pagué por Yape estas partituras:
+• Valicha (Saxo) — S/ 2"></textarea>
+      <div class="adm-actions"><button class="add" id="ventaBtn" type="button">Sumar ventas</button><span class="hint" id="ventaMsg" role="status"></span></div>
+    </details>
+
+    <div class="adm-sec">
+      <h3>Temas en tu catálogo (<span id="admCount">0</span>)</h3>
+      <input id="admSearch" type="search" autocomplete="off" placeholder="Buscar en tu catálogo">
+      <ul class="adm-list" id="admList"></ul>
+    </div>
+  </div>
+</div>
+<datalist id="instList"><option value="Saxo alto"></option><option value="Saxo tenor"></option><option value="Violín"></option><option value="Orquesta típica"></option><option value="Banda"></option><option value="Banda digital"></option><option value="Métodos"></option></datalist>
+
+<button class="fab" id="fab" type="button">Ver pedido · <span id="fabCount">0</span></button>
+
+<footer><div class="wrap">© Emanuelhg21 · Partituras en PDF para uso personal y de tu agrupación. Prohibida su reventa.</div></footer>
+
+<script type="application/json" id="catalogo-data">{"config":{"whatsapp":"51992131415","yape":"992 131 415","ejemplo":false},"partituras":[{"id":1,"titulo":"A ti que te importa - Rosas y claveles","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[],"audio":"/_blob/b4de642f933768366bda533c0f6a0a31"},{"id":2,"titulo":"Aguita del olvido - Robert","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":3,"titulo":"Amor a la huancaina -Haydee R","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":4,"titulo":"Amor de cachina - Rosas y Claveles","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":5,"titulo":"Amor sin limites - Kiomi Bonilla","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":6,"titulo":"Basura que boto - Nataly S","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":7,"titulo":"Bebito Fiu fiu - Robert","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":8,"titulo":"Bomboncito - Robert","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":9,"titulo":"Borrachito borrachito - Olimpicos","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":10,"titulo":"Busca tu confidente - Rosita de H","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":11,"titulo":"Campeoncito - Olimpicos","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":12,"titulo":"Caramelo Caramelo - Olimpicos","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":13,"titulo":"Cerreñito de mi corazón - Flor Yauyi","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":14,"titulo":"Chavo pipipi","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":15,"titulo":"Chico traicionero - Mariflor G","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":16,"titulo":"Choque y fuga - Robert","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":17,"titulo":"Cielito de Huancayo - Kiomi Bonilla","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":18,"titulo":"Como pude creer - Nataly S","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":19,"titulo":"Como yo Jamas - Rosas y Claveles","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":20,"titulo":"Corazon herido - Robert","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":21,"titulo":"Coronita - Robert","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":22,"titulo":"Cuanto te habre llorado - Hayde R","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":23,"titulo":"Cuerpo Soltero - Mariflor G","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":24,"titulo":"Dame tu telefono - Robert","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":25,"titulo":"Dile a tu mamá - Hayde R","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":26,"titulo":"El Claxon - Huaylas","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":27,"titulo":"El florero - Pamelita T","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":28,"titulo":"El machito - Mañaneros","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":29,"titulo":"Emperador Pobre - Olimpicos","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":30,"titulo":"En los carnavales - Mariflor G","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":31,"titulo":"Envidia - Brillantes del Ande","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":32,"titulo":"Envidia Envidia - Olimpicos","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":33,"titulo":"Gatitu - Olimpicos","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":34,"titulo":"Hay me rompio el corazón - Flor Yauyi","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":35,"titulo":"Hojita de coca - Olimpicos","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":36,"titulo":"Huaylas 1 horacio","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":37,"titulo":"Huaylas 17 - Olimpicos","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":38,"titulo":"Huaylas 18 - Olimpicos","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":39,"titulo":"Huaylas 2 - Olimpicos","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":40,"titulo":"Huaylas 2 horacio","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":41,"titulo":"Huaylas 2024 - 1","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":42,"titulo":"Huaylas 2024 - 3","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":43,"titulo":"Huaylas 2025 - 1","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":44,"titulo":"Huaylas 2025 - 2","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":45,"titulo":"Huaylas 23 - Olimpicos","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":46,"titulo":"Huaylas 24 - Robert","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":47,"titulo":"Huaylas 25","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":48,"titulo":"Huaylas 26","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":49,"titulo":"Huaylas 27","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":50,"titulo":"Huaylas 28 - Caramelos","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":51,"titulo":"Huaylas 29","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":52,"titulo":"Huaylas 3 - Olimpicos","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":53,"titulo":"Huaylas 3 horacio","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":54,"titulo":"Huaylas 30","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":55,"titulo":"Huaylas 31 - Olimpicos","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":56,"titulo":"Huaylas 32 - Olimpicos","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":57,"titulo":"Huaylas 33","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":58,"titulo":"Huaylas 34 - Olimpicos","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":59,"titulo":"Huaylas 35","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":60,"titulo":"Huaylas 36 - Ases de H","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":61,"titulo":"Huaylas 5 - Olimpicos","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":62,"titulo":"Huaylas 6 - Olimpicos","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":63,"titulo":"Huaylas 7 - Olimpicos","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":64,"titulo":"Huaylas 8 - Olimpicos","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":65,"titulo":"Huaylas 9 - Olimpicos (brillantes)","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":66,"titulo":"Huaylas Emanuel 1","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":67,"titulo":"Huaylas Emanuel 2","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":68,"titulo":"Huaylas Gran Premier 2","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":69,"titulo":"Huaylas Papá - Mañaneros","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":70,"titulo":"Huaylas Parrandera 1","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":71,"titulo":"Huaylas Parrandera 2","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":72,"titulo":"Huaylas Waya","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":73,"titulo":"La botadita - Brillantes","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":74,"titulo":"La campanita - Flor Yauyi","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":75,"titulo":"La protagonista - Nataly S","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":76,"titulo":"La tóxica - Leales del Perú","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":77,"titulo":"Legado de mi vida - Mariflor G","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":78,"titulo":"Linda huaylasera - Jordan Silva","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":79,"titulo":"Lindo Muchachito - Muñequita mily","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":80,"titulo":"Macarena - Olimpicos","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":81,"titulo":"Madrecita - Nataly S","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":82,"titulo":"Me ilucionaste - Mariflor G","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":83,"titulo":"Mi corazoncito - Pamelita T","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":84,"titulo":"Mi huaylas - Flor Pukarina","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":85,"titulo":"Mi sombrerito","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":86,"titulo":"Mil amores","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":87,"titulo":"Nadie como yo - Norma Liz","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":88,"titulo":"No me preguntes más - Carmencita","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":89,"titulo":"No puedo aceptar - Nataly S","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":90,"titulo":"No te rogare - Clara Luz","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":91,"titulo":"Olimpicos - Brillantes","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":92,"titulo":"Otra vez me encuentro - Nataly S","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":93,"titulo":"Panadera Wambla","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":94,"titulo":"Para que tu me buscas - Olimpicos","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":95,"titulo":"Para que yo te habre querido - Mariflor Gomez","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":96,"titulo":"Pasame el vaso - Angelica Gomez","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":97,"titulo":"Pasha bobo - Pamelita Tejeda","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":98,"titulo":"Pienso en ti (nadia Bonifacio)","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":99,"titulo":"Que es lo que pasa papa - Hayde R","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":100,"titulo":"Quien te dijo que me quieras","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":101,"titulo":"Señor cantinero - Flor Yauyinita","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":102,"titulo":"Si me ven tomando - Robert","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":103,"titulo":"Sigue la flecha - Rosas y claveles","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":104,"titulo":"Sola Solita - Flor Yauyinita","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":105,"titulo":"Solo un beso - Rosas y claveles","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":106,"titulo":"Soy soltera - Mariflor Gomez","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":107,"titulo":"Superame - Nataly S","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":108,"titulo":"Tankayo olimpicos","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":109,"titulo":"Todo era mentira - Flor Yauyinita","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":110,"titulo":"Todo es prestado Huaylas","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":111,"titulo":"Tu amor es como un cebolla - Nataly S","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":112,"titulo":"Tu Traición - Mariflor G","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":113,"titulo":"Viquesinita - Picaflor","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":114,"titulo":"Vuelvo a mirarte - Mariflor G","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":115,"titulo":"Yo no tengo plata","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":116,"titulo":"Zorsalito - Brillantes","genero":"Huaylas","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":117,"titulo":"A mis hijos","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":118,"titulo":"Adios amor","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":119,"titulo":"Adios Tunantero","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":120,"titulo":"Aguita de Ultupuquio","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":121,"titulo":"Ahora como quedo yo","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":122,"titulo":"Al fin me libre de tu amor","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":123,"titulo":"Amantes Perfectos","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":124,"titulo":"Amor ajeno","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":125,"titulo":"Amor cobarde","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":126,"titulo":"Amor de pobre","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":127,"titulo":"Amor de primavera","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":128,"titulo":"Amor imposible","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":129,"titulo":"Amor inocente","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":130,"titulo":"Antología 1","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":131,"titulo":"Antología 2","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":132,"titulo":"Antología 4","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":133,"titulo":"Antología 5","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":134,"titulo":"Antología 8","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":135,"titulo":"Antologia 3","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":136,"titulo":"Arquitecta","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":137,"titulo":"Basta corazón","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":138,"titulo":"Bella Mujer","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":139,"titulo":"Bonito amor","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":140,"titulo":"Caminando","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":141,"titulo":"Camino al Cielo","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":142,"titulo":"Cariño mio","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":143,"titulo":"Cerca del cielo","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":144,"titulo":"Como duele el corazon","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":145,"titulo":"Como podre curar","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":146,"titulo":"Como te olvido","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":147,"titulo":"Corazon enamorado","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":148,"titulo":"Corazon Valiente","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":149,"titulo":"Corazoncito","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":150,"titulo":"Curvas peligrosas","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":151,"titulo":"Decias","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":152,"titulo":"Decirte Adios","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":153,"titulo":"Dejame decirte","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":154,"titulo":"Descuidaste de mi","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":155,"titulo":"Destino (Furia de amor)","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":156,"titulo":"Dime en que me equivoque","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":157,"titulo":"Dime la verdad (triste será mañana)","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":158,"titulo":"Domingo a domingo","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":159,"titulo":"Dos pasiones","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":160,"titulo":"Empezo como jugando","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":161,"titulo":"En que Brazos","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":162,"titulo":"En vano estoy rogando","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":163,"titulo":"Falso Juramento","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":164,"titulo":"Flor de oro","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":165,"titulo":"Flores a mi madre","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":166,"titulo":"Hermoza palomita","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":167,"titulo":"Hipocresia","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":168,"titulo":"Hnos Fabian 1","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":169,"titulo":"Ingratitudes","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":170,"titulo":"Intergalacticos 3","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":171,"titulo":"Intergalacticos 4","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":172,"titulo":"La Orquesta","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":173,"titulo":"Lagrimas de amor","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":174,"titulo":"Llamas y jodes","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":175,"titulo":"Llegaste a cambiar toda mi vida","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":176,"titulo":"Lloraras si me voy","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":177,"titulo":"Lunita Tucumana","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":178,"titulo":"Malo malo","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":179,"titulo":"Mama Cata","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":180,"titulo":"Marujita","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":181,"titulo":"Matices 1","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":182,"titulo":"Matices 2","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":183,"titulo":"Matices 3","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":184,"titulo":"Matices 4","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":185,"titulo":"Matices 5","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":186,"titulo":"Matices 6","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":187,"titulo":"Me haces falta","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":188,"titulo":"Me siento muy sola","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":189,"titulo":"Me voy de aquí","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":190,"titulo":"Mi Angel","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":191,"titulo":"Mi dolor","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":192,"titulo":"Mi retorno","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":193,"titulo":"Mi ultima despedida","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":194,"titulo":"Mi ultima morada","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":195,"titulo":"Mi vida despues de tu amor","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":196,"titulo":"Naci para amarte","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":197,"titulo":"Necesito de ti","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":198,"titulo":"No soy de tu terruño","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":199,"titulo":"Noches de insomnio","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":200,"titulo":"Noches tristes (Para que quisiera vivir)","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":201,"titulo":"Nunca me quisiste","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":202,"titulo":"Olvidame","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":203,"titulo":"Olvidarte quisiera","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":204,"titulo":"Olvidemos todo y empemos denuevo","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":205,"titulo":"Pagarás mi dolor","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":206,"titulo":"Pasacalle 3","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":207,"titulo":"Pasacalle Antología","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":208,"titulo":"Pasacalle brahma","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":209,"titulo":"Pasacalle compadres de america","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":210,"titulo":"Pasacalle Presencia Jauja","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":211,"titulo":"Pasacalle Tarde me di cuenta","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":212,"titulo":"Perdoname","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":213,"titulo":"Por tonto me has perdido","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":214,"titulo":"Presentimiento de madre","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":215,"titulo":"Quisiera","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":216,"titulo":"Recuerdos de Julcan","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":217,"titulo":"Romances","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":218,"titulo":"Rosa sin espinas","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":219,"titulo":"Sentimimento Parqueño","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":220,"titulo":"Sigues siendo tu","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":221,"titulo":"Sin ti","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":222,"titulo":"Sirveme un vaso lleno","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":223,"titulo":"Tarde te valoré","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":224,"titulo":"Te esperaré","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":225,"titulo":"Te quedas o te vas","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":226,"titulo":"Te sigo amando","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":227,"titulo":"Te sigo queriendo (katsumi)","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":228,"titulo":"Te soñe","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":229,"titulo":"Todo tiene su final","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":230,"titulo":"Triste agonía","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":231,"titulo":"Triste destino","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":232,"titulo":"Triste realidad","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":233,"titulo":"Triste Tunantero","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":234,"titulo":"Tu dirás la verdad","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":235,"titulo":"Tu partida","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":236,"titulo":"Tu y yo somos culpables","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":237,"titulo":"Ultimo beso","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":238,"titulo":"Un beso mas","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":239,"titulo":"Un engaño mas en mi vida","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":240,"titulo":"Vida Mia","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":241,"titulo":"Volverá dira","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":242,"titulo":"Vuelvo (Pensaba)","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":243,"titulo":"Ya no te amo","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":244,"titulo":"Yo no le temo a la muerte","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":245,"titulo":"Yo ya estoy cansado","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":246,"titulo":"Mi inspiracion se fue al cielo","genero":"Tunantada","instrumento":"Saxo","tono":"Lam","precio":2,"desc":"Primera voz","formato":[]},{"id":247,"titulo":"5 amores","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":248,"titulo":"5 de la mañana Santiago Mariflor","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":249,"titulo":"Amor Bonito","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":250,"titulo":"Anillo de oro","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":251,"titulo":"Borracho","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":252,"titulo":"Bromas del corazón","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":253,"titulo":"Corazón de espina","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":254,"titulo":"Corazón destrozado","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":255,"titulo":"Dime que volveras","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":256,"titulo":"Donde estarás","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":257,"titulo":"El Compromiso","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":258,"titulo":"Ella santiago Nataly","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":259,"titulo":"Empresa molina","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":260,"titulo":"Entrada santiago 1","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":261,"titulo":"Estoy matando mis penas","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":262,"titulo":"Flor Margarita","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":263,"titulo":"Hoy estoy aqui","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":264,"titulo":"Huancaina Indomable","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":265,"titulo":"La rosa mas hermosa","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":266,"titulo":"La vecinita tiene antojos","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":267,"titulo":"Loquita por ti","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":268,"titulo":"Mañana me marchare","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":269,"titulo":"Mañana por la mañana","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":270,"titulo":"Maldito trago","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":271,"titulo":"Mama Pila","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":272,"titulo":"Mi momento más humilde","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":273,"titulo":"Mis cuernos","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":274,"titulo":"Mucho cuidadito","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":275,"titulo":"Nada llevarás","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":276,"titulo":"Nadie sabe lo de nadie","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":277,"titulo":"No me caso","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":278,"titulo":"No me dejes no te vayas","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":279,"titulo":"No me duele nada","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":280,"titulo":"No voy a llorar","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":281,"titulo":"Nuestra Historia de Amor","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":282,"titulo":"Ojos negros","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":283,"titulo":"Pan de cacho","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":284,"titulo":"Panteonero","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":285,"titulo":"Para mi madre","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":286,"titulo":"Pasadas de santiagos","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":287,"titulo":"Polilla","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":288,"titulo":"Por qué te fuiste papá","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":289,"titulo":"Por ti no voy a llorar","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":290,"titulo":"Problemas","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":291,"titulo":"Que le digo a mi corazón","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":292,"titulo":"Quién me dice salud","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":293,"titulo":"Quien más que yo (tu reyna)","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":294,"titulo":"Ron y tequila","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":295,"titulo":"Rosa hermosa","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":296,"titulo":"Sacalo botalo","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":297,"titulo":"Sacame la vuelta con la gorda","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":298,"titulo":"Sali de mi casa","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":299,"titulo":"Santiago 1 Super Sonido Peru","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":300,"titulo":"Santiago 1","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":301,"titulo":"Santiago 2 Super Sonido Peru","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":302,"titulo":"Santiago 2","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":303,"titulo":"Santiago 3 Super Sonido Peru","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":304,"titulo":"Santiago 3","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":305,"titulo":"Santiago 4","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":306,"titulo":"Santiago Altino 1","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":307,"titulo":"Santiago Guapos 1","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":308,"titulo":"Santiago La poderosa 1","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":309,"titulo":"Santiago La poderosa 2","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":310,"titulo":"Santiago si me ven llorando Robeth 2025","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":311,"titulo":"Se me resbala","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":312,"titulo":"Shacatan 1","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":313,"titulo":"Shacatan capibara","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":314,"titulo":"Shacatan paucar mi","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":315,"titulo":"Shacatan Sur Andino","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":316,"titulo":"Si no estoy contigo (santiago 7)","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":317,"titulo":"Soy solterita","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":318,"titulo":"Soy soltero","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":319,"titulo":"Suegra metiche","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":320,"titulo":"Te amo como a nadie","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":321,"titulo":"Te dejaré","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":322,"titulo":"Te olvidaré","genero":"Santiago","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":323,"titulo":"Paloma que vas volando","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":324,"titulo":"Ases 1","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":325,"titulo":"Ases 2","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":326,"titulo":"Al fin me libre de tu amor","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":327,"titulo":"Amapolay","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":328,"titulo":"Flor Buganvillas","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":329,"titulo":"Cocacha","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":330,"titulo":"Llegaste a cambiar toda mi vida","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":331,"titulo":"Te quedas o te vas","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":332,"titulo":"Triste tunantero","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":333,"titulo":"Vuelvo (pensaba)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":334,"titulo":"Canipaco","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":335,"titulo":"Amor Perverso","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":336,"titulo":"Matarana","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":337,"titulo":"Paisanita mia","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":338,"titulo":"Te quiero","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":339,"titulo":"Flor de retama","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":340,"titulo":"Huerfano pajarillo","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":341,"titulo":"Corazoncito","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":342,"titulo":"Papito corazon (Amanda Portales)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":343,"titulo":"Chachaschay Chachaschay","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":344,"titulo":"Eucaliptucha","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":345,"titulo":"Gallito","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":346,"titulo":"Hoy estoy aquí","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":347,"titulo":"Huancavelicano 1","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":348,"titulo":"Pichiusita","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":349,"titulo":"Misionera","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":350,"titulo":"Ososacio","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":351,"titulo":"Paisanito","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":352,"titulo":"Porque soy cantante","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":353,"titulo":"Ya no te amo","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":354,"titulo":"Mi dulce amor","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":355,"titulo":"A mi laraos","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":356,"titulo":"Adios pueblo de ayacucho","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":357,"titulo":"Curvas peligrosas","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":358,"titulo":"Basta corazon ( Que pasa)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":359,"titulo":"Como las aguas de patarcocha","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":360,"titulo":"Mujer andina (ancash)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":361,"titulo":"Me rio de ti","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":362,"titulo":"Descuidaste de mi","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":363,"titulo":"Olvidarte quisiera","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":364,"titulo":"Yo soy de junin","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":365,"titulo":"Casualidades","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":366,"titulo":"Como podre curar","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":367,"titulo":"Ilucion cualquiera","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":368,"titulo":"Oh licor maldito","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":369,"titulo":"Te dejare","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":370,"titulo":"Te Olvidare","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":371,"titulo":"Amorcito mio","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":372,"titulo":"Madre mia","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":373,"titulo":"Madrecita","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":374,"titulo":"Paloma Torcaza","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":375,"titulo":"Tarma 4","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":376,"titulo":"Tarma 5","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":377,"titulo":"Tropezon","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":378,"titulo":"Tuquito","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":379,"titulo":"Maldita pasion","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":380,"titulo":"Bruja","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":381,"titulo":"Donde estaras corazon","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":382,"titulo":"Sacrilegio","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":383,"titulo":"Coca quintuscha","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":384,"titulo":"Mi dolor","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":385,"titulo":"Levantate corazon","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":386,"titulo":"Borrachito","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":387,"titulo":"Cuando me miraban esos tu ojos","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":388,"titulo":"Aguita del olvido","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":389,"titulo":"Tiende la cama","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":390,"titulo":"Corazón corazón","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":391,"titulo":"Tierra lorenzana","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":392,"titulo":"Tierra linda","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":393,"titulo":"Linda Flor","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":394,"titulo":"En el mundo estas (comunero )","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":395,"titulo":"Profesorita","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":396,"titulo":"Tu boda (ancash)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":397,"titulo":"A los filos de un cuchillo (ancash)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":398,"titulo":"Alizal","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":399,"titulo":"5 flores (ancash)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":400,"titulo":"Mal de ausencia","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":401,"titulo":"Normal de chupaca","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":402,"titulo":"Llorando a mares","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":403,"titulo":"Empezo todo como jugando","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":404,"titulo":"Falso juramento","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":405,"titulo":"Amantes Perfecto","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":406,"titulo":"Ay Tucuscha Tucuschayay","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":407,"titulo":"Caminos Extraños","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":408,"titulo":"El Chaquipuro","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":409,"titulo":"Golpes de la vida","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":410,"titulo":"Para que quiero la vida","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":411,"titulo":"Tus ojitos","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":412,"titulo":"Paisana","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":413,"titulo":"Sicaya 2","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":414,"titulo":"Pañuelo blanco","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":415,"titulo":"La mala hierba","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":416,"titulo":"Recuerdos de Julcan","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":417,"titulo":"Mi palomar","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":418,"titulo":"Quien sera (Destino)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":419,"titulo":"Sicainita primorosa","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":420,"titulo":"Sola he salido","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":421,"titulo":"Vuelvo a mi casa","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":422,"titulo":"Caminando","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":423,"titulo":"Yo soy huancaino","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":424,"titulo":"Rio rimac","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":425,"titulo":"Gorrioncito","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":426,"titulo":"Barrio piñonate","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":427,"titulo":"Agua rosada","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":428,"titulo":"Envidia","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":429,"titulo":"La casita desolada","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":430,"titulo":"Patito negro","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":431,"titulo":"Luna tucumana","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":432,"titulo":"Aguila negra","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":433,"titulo":"Escrito esta","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":434,"titulo":"Caminito de huancayo","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":435,"titulo":"Paca paca (Orcotuneña)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":436,"titulo":"Amor de pobre","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":437,"titulo":"Quisiera","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":438,"titulo":"Tarde de valoré","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":439,"titulo":"Cuatro palabras","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":440,"titulo":"Las mentiras","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":441,"titulo":"Falsedades","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":442,"titulo":"Ya se marcho","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":443,"titulo":"Cerveza Cerveza","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":444,"titulo":"En una cantina","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":445,"titulo":"Reloj de campana","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":446,"titulo":"25 años","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":447,"titulo":"Cancer de amor (Alicia delgado)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":448,"titulo":"Mi escritorio (Alicia delgado)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":449,"titulo":"Recorde tu nombre (LyT pacheco)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":450,"titulo":"Cuñadita (LyT pacheco)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":451,"titulo":"Mal paso (LyT pacheco)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":452,"titulo":"Rio mantaro (Pacharacos)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":453,"titulo":"Oficios del amor (comunero)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":454,"titulo":"Juventud divino tesoro (comunero)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":455,"titulo":"Ayer te vi (ancash)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":456,"titulo":"Caminito de huancayo","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":457,"titulo":"Mi pasado","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":458,"titulo":"Mis dolores (flor de la oroya)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":459,"titulo":"Presentimiento (tu te ries)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":460,"titulo":"Cholita Huancavelicana","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":461,"titulo":"Escalerita","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":462,"titulo":"Ayrampito","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":463,"titulo":"Corazon de piedra","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":464,"titulo":"Sola Siempre sola","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":465,"titulo":"Sicaya Sicaya","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":466,"titulo":"4 de agosto","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":467,"titulo":"Todos vuelven","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":468,"titulo":"Marujita","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":469,"titulo":"Picaflor Tarmeño","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":470,"titulo":"Tu amor comprare","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":471,"titulo":"Corazon mañoso","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":472,"titulo":"Llorando en pachamalca (Tukito)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":473,"titulo":"Mi casita","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":474,"titulo":"Mi chiquitin","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":475,"titulo":"Mi nombre (tal vez mañana)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":476,"titulo":"Un pasajero en tu camino","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":477,"titulo":"Nostalgia","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":478,"titulo":"Flores a mi madre","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":479,"titulo":"Me siento muy sola","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":480,"titulo":"Tren macho","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":481,"titulo":"Queridos amigos","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":482,"titulo":"Bella mujer","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":483,"titulo":"Te esperaré","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":484,"titulo":"Malo malo","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":485,"titulo":"Mi nombre","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":486,"titulo":"Casa vacia","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":487,"titulo":"Poco a poquito","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":488,"titulo":"Parranderas 1 - 4","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":489,"titulo":"Lagrimas de una hija","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":490,"titulo":"Otra vez me equivoque","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":491,"titulo":"Alheli","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":492,"titulo":"Paja Brava","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":493,"titulo":"Eres falso (Alicia delgado)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":494,"titulo":"Un amor me esta matando (Alicia delgado)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":495,"titulo":"En un vaso de cerveza (Angel Damazo)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":496,"titulo":"La Chismosa","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":497,"titulo":"Casualidad (dorisFerrer)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":498,"titulo":"Rosa blanca (comunero)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":499,"titulo":"No me quieras tanto","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":500,"titulo":"Amor ajeno","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":501,"titulo":"Adios Juventud","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":502,"titulo":"Diccionario","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":503,"titulo":"Tu nomas tienes la culpa","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":504,"titulo":"Vida Bohemia","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":505,"titulo":"Decias","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":506,"titulo":"La Orquesta","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":507,"titulo":"Te sigo queriendo","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":508,"titulo":"Mi dueña","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":509,"titulo":"Adios amor","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":510,"titulo":"Vaso de cristal","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":511,"titulo":"Mi retorno","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":512,"titulo":"Noches tristes","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":513,"titulo":"Tu y yo somos culpables","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":514,"titulo":"Dos soles","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":515,"titulo":"Tomo con mi plata","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":516,"titulo":"Que bien me dijo mi madre (Alicia delgado)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":517,"titulo":"Piedra Resbalosa (Alicia delgado)","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":518,"titulo":"Por tu santo","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":519,"titulo":"Marujita","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":520,"titulo":"Yo no le temo a la muerte","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":521,"titulo":"Entre licor y licor","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":522,"titulo":"Mi angel","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":523,"titulo":"A que volviste","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":524,"titulo":"Carhuamayo 1","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":525,"titulo":"Cervecita blanca","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":526,"titulo":"Oiga señor una cerveza","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":527,"titulo":"Borracho me dicen","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":528,"titulo":"Triste Final","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]},{"id":529,"titulo":"Tunantada triste","genero":"Huayno","instrumento":"Saxo","tono":"Rem","precio":2,"desc":"Primera voz","formato":[]}]}</script>
+<script id="app">
+// Copia del código de la página tal como cargó, para volver a publicarla con el catálogo actualizado.
+const SRC_BODY = document.body.innerHTML;
+const QR_YAPE = "qr-yape.jpg";
+const ORDEN = ["Saxo", "Saxo alto", "Saxo tenor", "Violín", "Orquesta típica", "Banda", "Banda digital", "Métodos"];
+
+let datos;
+try { datos = JSON.parse(document.getElementById("catalogo-data").textContent); }
+catch (e) { datos = { config: { whatsapp: "", yape: "", ejemplo: false }, partituras: [] }; }
+datos.config = datos.config || {};
+datos.partituras = Array.isArray(datos.partituras) ? datos.partituras : [];
+
+const $ = id => document.getElementById(id);
+const soles = n => "S/ " + Number(n).toFixed(Number(n) % 1 ? 2 : 0);
+const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const porId = id => datos.partituras.find(p => p.id === id);
+const waNum = () => String(datos.config.whatsapp || "").replace(/\D/g, "");
+
+let filtro = "Todas", filtroInst = "Todos", limite = 48;
+let carrito = [];
+try { carrito = JSON.parse(localStorage.getItem("carrito-partituras") || "[]"); } catch (e) { carrito = []; }
+let codigo = "";
+try { codigo = localStorage.getItem("codigo-pago") || ""; } catch (e) {}
+
+function nuevoCodigo() {
+  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let s = ""; for (let i = 0; i < 4; i++) s += abc[Math.floor(Math.random() * abc.length)];
+  return "EHG-" + s;
+}
+function guardar() {
+  carrito = carrito.filter(id => porId(id));
+  if (!carrito.length) codigo = "";
+  else if (!codigo) codigo = nuevoCodigo();
+  try { localStorage.setItem("carrito-partituras", JSON.stringify(carrito)); localStorage.setItem("codigo-pago", codigo); } catch (e) {}
+}
+
+const vtas = p => Number(p.ventas) || 0;
+function ordenar(lista) {
+  const modo = $("orden").value;
+  const pos = new Map(datos.partituras.map((p, i) => [p.id, i]));
+  if (modo === "az") lista.sort((a, b) => String(a.titulo).localeCompare(String(b.titulo), "es"));
+  else if (modo === "precio") lista.sort((a, b) => Number(a.precio) - Number(b.precio) || vtas(b) - vtas(a) || pos.get(a.id) - pos.get(b.id));
+  else lista.sort((a, b) => vtas(b) - vtas(a) || pos.get(a.id) - pos.get(b.id));
+  return lista;
+}
+// Las 10 partituras más vendidas llevan la etiqueta «Más vendido».
+function topVendidos() {
+  return new Set(datos.partituras.filter(p => vtas(p) > 0).sort((a, b) => vtas(b) - vtas(a)).slice(0, 10).map(p => p.id));
+}
+
+function instrumentos() {
+  const hay = new Set(datos.partituras.map(p => p.instrumento));
+  const otros = [...hay].filter(i => i && !ORDEN.includes(i)).sort();
+  return [...ORDEN.filter(i => hay.has(i)), ...otros];
+}
+function generos() {
+  const n = {};
+  datos.partituras.forEach(p => { if (p.genero) n[p.genero] = (n[p.genero] || 0) + 1; });
+  return Object.keys(n).sort((a, b) => a.localeCompare(b, "es"));
+}
+
+function pintarChips() {
+  const gs = ["Todas", ...generos()];
+  if (!gs.includes(filtro)) filtro = "Todas";
+  $("chips").innerHTML = gs.map(f =>
+    `<button class="chip" type="button" aria-pressed="${f === filtro}" data-f="${esc(f)}">${esc(f)}</button>`).join("");
+  const is = instrumentos();
+  if (!is.includes(filtroInst)) filtroInst = "Todos";
+  $("chipsInst").hidden = is.length < 2;
+  $("chipsInst").innerHTML = ["Todos", ...is].map(f =>
+    `<button class="chip" type="button" aria-pressed="${f === filtroInst}" data-i="${esc(f)}">${f === "Todos" ? "Todos los instrumentos" : esc(f)}</button>`).join("");
+}
+
+function pintarGrid() {
+  const q = norm($("q").value.trim());
+  const lista = datos.partituras.filter(p =>
+    (filtro === "Todas" || p.genero === filtro) &&
+    (filtroInst === "Todos" || p.instrumento === filtroInst) &&
+    (!q || norm([p.titulo, p.genero, p.instrumento, p.tono, p.desc].join(" ")).includes(q)));
+  $("count").textContent = `${lista.length} ${lista.length === 1 ? "partitura" : "partituras"}`;
+  $("more").hidden = true;
+  if (!datos.partituras.length) { $("grid").innerHTML = `<div class="empty">Pronto habrá partituras aquí.</div>`; return; }
+  if (!lista.length) { $("grid").innerHTML = `<div class="empty">No hay partituras con esa búsqueda. Prueba con otro título o instrumento, o pide tu tema más abajo.</div>`; return; }
+  ordenar(lista);
+  $("more").hidden = lista.length <= limite;
+  $("more").textContent = `Ver más partituras (${lista.length - limite} más)`;
+  const top = topVendidos();
+  $("grid").innerHTML = lista.slice(0, limite).map(p => {
+    const en = carrito.includes(p.id);
+    const tono = p.tono && p.tono !== "—" ? "Tono: " + esc(p.tono) : "";
+    const hot = top.has(p.id) ? `<span class="hot">★ Más vendido</span>` : "";
+    return `<article class="card">
+      <div class="card-top"><span class="genre">${esc(p.genero)}</span>${hot}<span class="key">${tono}</span></div>
+      <h3>${esc(p.titulo)}</h3>
+      <p>${esc(p.desc)}</p>
+      <div class="tags"><span class="tag">${esc(p.instrumento)}</span>${(p.formato || []).map(f => `<span class="tag">${esc(f)}</span>`).join("")}</div>
+      ${audioSeguro(p.audio) ? `<button class="play" type="button" data-play="${p.id}" aria-pressed="${sonando === p.id}"><span class="ico" aria-hidden="true">${sonando === p.id ? "❚❚" : "▶"}</span>${sonando === p.id ? "Pausar" : "Escuchar muestra"}</button>` : ""}
+      <div class="card-foot">
+        <span class="price"><small>S/</small>${esc(Number(p.precio).toFixed(Number(p.precio) % 1 ? 2 : 0))}</span>
+        <button class="add${en ? " in" : ""}" type="button" data-id="${p.id}">${en ? "✓ En tu pedido" : "Agregar"}</button>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+function pintarCarrito() {
+  const items = carrito.map(porId).filter(Boolean);
+  const total = items.reduce((s, p) => s + Number(p.precio), 0);
+  $("cartList").innerHTML = items.map(p =>
+    `<li><span>${esc(p.titulo)} <small style="color:var(--muted)">· ${esc(p.instrumento)}</small></span><span><span class="p">${soles(p.precio)}</span><button class="x" type="button" data-rm="${p.id}" aria-label="Quitar ${esc(p.titulo)}">×</button></span></li>`).join("");
+  $("cartEmpty").hidden = items.length > 0;
+  $("total").textContent = soles(total);
+  $("fabCount").textContent = items.length;
+  $("buy").disabled = !items.length;
+  $("buy").textContent = items.length ? `Comprar · ${soles(total)}` : "Comprar";
+  $("mTotal").textContent = soles(total);
+  $("payCode").textContent = codigo || "—";
+  const msg = "Hola Emanuelhg21, ya pagué por Yape estas partituras:\n" +
+    items.map(p => `• ${p.titulo} (${p.instrumento}) — ${soles(p.precio)}`).join("\n") +
+    `\n\nTotal pagado: ${soles(total)}\nCódigo de pago: ${codigo}\nTe adjunto la captura del pago.`;
+  $("wa").href = `https://wa.me/${waNum()}?text=${encodeURIComponent(msg)}`;
+  if (!items.length) cerrarPago();
+}
+
+function render() {
+  guardar();
+  $("payNum").textContent = datos.config.yape || "";
+  $("notice").hidden = !datos.config.ejemplo;
+  pintarChips(); pintarGrid(); pintarCarrito(); actualizarPedidoTema();
+}
+
+// ===== Tienda =====
+$("chips").addEventListener("click", e => {
+  const b = e.target.closest("[data-f]"); if (!b) return;
+  filtro = b.dataset.f; limite = 48; pintarChips(); pintarGrid();
+});
+$("chipsInst").addEventListener("click", e => {
+  const b = e.target.closest("[data-i]"); if (!b) return;
+  filtroInst = b.dataset.i; limite = 48; pintarChips(); pintarGrid();
+});
+$("q").addEventListener("input", () => { limite = 48; pintarGrid(); });
+$("orden").addEventListener("change", () => { limite = 48; pintarGrid(); });
+$("more").addEventListener("click", () => { limite += 48; pintarGrid(); });
+$("grid").addEventListener("click", e => {
+  const b = e.target.closest("[data-id]"); if (!b) return;
+  const id = +b.dataset.id;
+  carrito = carrito.includes(id) ? carrito.filter(x => x !== id) : [...carrito, id];
+  guardar(); pintarGrid(); pintarCarrito();
+});
+$("cartList").addEventListener("click", e => {
+  const b = e.target.closest("[data-rm]"); if (!b) return;
+  carrito = carrito.filter(x => x !== +b.dataset.rm);
+  guardar(); pintarGrid(); pintarCarrito();
+});
+// ===== Muestras de audio =====
+const audioSeguro = u => typeof u === "string" && (u.startsWith("/_blob/") || u.startsWith("https://"));
+const reproductor = new Audio();
+reproductor.preload = "none";
+let sonando = null;
+function marcarBotones() {
+  document.querySelectorAll("[data-play]").forEach(b => {
+    const on = +b.dataset.play === sonando;
+    b.setAttribute("aria-pressed", on);
+    b.innerHTML = `<span class="ico" aria-hidden="true">${on ? "❚❚" : "▶"}</span>${on ? "Pausar" : "Escuchar muestra"}`;
+  });
+}
+reproductor.addEventListener("pause", () => { sonando = null; marcarBotones(); });
+reproductor.addEventListener("ended", () => { sonando = null; marcarBotones(); });
+$("grid").addEventListener("click", e => {
+  const b = e.target.closest("[data-play]"); if (!b) return;
+  const id = +b.dataset.play, p = porId(id);
+  if (!p || !audioSeguro(p.audio)) return;
+  if (sonando === id) { reproductor.pause(); return; }
+  reproductor.pause();
+  reproductor.src = p.audio;
+  sonando = id; marcarBotones();
+  reproductor.play().catch(() => { sonando = null; marcarBotones(); });
+});
+
+$("fab").addEventListener("click", () => $("cart").scrollIntoView({ behavior: "smooth", block: "start" }));
+
+function copiar(texto, btn, etiqueta, nodo) {
+  const sel = () => { const r = document.createRange(); r.selectNodeContents(nodo); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+  try { navigator.clipboard.writeText(texto).then(() => { btn.textContent = "Copiado"; setTimeout(() => btn.textContent = etiqueta, 1500); }, sel); } catch (e) { sel(); }
+}
+$("copyBtn").addEventListener("click", () => copiar(String(datos.config.yape || "").replace(/\s/g, ""), $("copyBtn"), "Copiar", $("payNum")));
+$("copyCode").addEventListener("click", () => copiar(codigo, $("copyCode"), "Copiar código", $("payCode")));
+
+function abrirPago() { if (!carrito.length) return; $("payModal").hidden = false; $("closeModal").focus(); }
+function cerrarPago() { $("payModal").hidden = true; }
+$("buy").addEventListener("click", abrirPago);
+$("closeModal").addEventListener("click", cerrarPago);
+$("payModal").addEventListener("click", e => { if (e.target === $("payModal")) cerrarPago(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { cerrarPago(); cerrarAdmin(); } });
+if (QR_YAPE) { $("qrImg").src = QR_YAPE; $("qrImg").hidden = false; $("qrPh").hidden = true; }
+
+// ===== Pedidos de temas =====
+function actualizarPedidoTema() {
+  const v = id => $(id).value.trim();
+  const tema = v("rTema");
+  const link = $("reqSend");
+  if (!tema) { link.href = "#"; link.setAttribute("aria-disabled", "true"); $("reqHint").hidden = false; return; }
+  const lineas = [
+    "Hola Emanuelhg21, quiero pedir un arreglo:",
+    `• Tema: ${tema}`,
+    v("rAutor") && `• Intérprete: ${v("rAutor")}`,
+    `• Para: ${$("rInst").value}`,
+    v("rTono") && `• Tonalidad: ${v("rTono")}`,
+    v("rLink") && `• Enlace: ${v("rLink")}`,
+    v("rNota") && `• Detalles: ${v("rNota")}`,
+    v("rNombre") && `\nSoy ${v("rNombre")}.`,
+    "¿Cuánto costaría y en cuánto tiempo estaría?"
+  ].filter(Boolean);
+  link.href = `https://wa.me/${waNum()}?text=${encodeURIComponent(lineas.join("\n"))}`;
+  link.setAttribute("aria-disabled", "false");
+  $("reqHint").hidden = true;
+}
+$("reqForm").addEventListener("input", actualizarPedidoTema);
+$("reqForm").addEventListener("change", actualizarPedidoTema);
+$("reqForm").addEventListener("submit", e => e.preventDefault());
+
+// ===== Panel de administración (solo el dueño) =====
+let artifactApi = null, assetsApi = null, cambios = 0, editId = null, borrarPendiente = null;
+let audioForm = "", procesando = false;
+
+function mostrarAudioForm() {
+  const prev = $("aAudioPrev");
+  if (audioSeguro(audioForm)) { prev.src = audioForm; prev.hidden = false; $("aAudioQuitar").hidden = false; }
+  else { prev.removeAttribute("src"); prev.hidden = true; $("aAudioQuitar").hidden = true; }
+}
+
+// Recorta el audio y lo vuelve a grabar comprimido (MP4 o WebM) para que pese poco.
+async function recortarAudio(ctx, file, inicio, dur, onProg) {
+  const buf = await ctx.decodeAudioData(await file.arrayBuffer());
+  inicio = Math.min(Math.max(0, inicio), Math.max(0, buf.duration - 1));
+  const largo = Math.min(dur, buf.duration - inicio);
+  const tipos = ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/webm;codecs=opus", "audio/webm"];
+  const mime = window.MediaRecorder && tipos.find(t => MediaRecorder.isTypeSupported(t));
+  if (!mime) throw { code: "sin_grabador" };
+  const dest = ctx.createMediaStreamDestination();
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  const gain = ctx.createGain(); src.connect(gain); gain.connect(dest);
+  const rec = new MediaRecorder(dest.stream, { mimeType: mime, audioBitsPerSecond: 96000 });
+  const partes = [];
+  rec.ondataavailable = e => { if (e.data.size) partes.push(e.data); };
+  const listo = new Promise(r => { rec.onstop = r; });
+  if (ctx.state !== "running") await ctx.resume();
+  const t0 = ctx.currentTime + 0.1;
+  gain.gain.setValueAtTime(0, t0); gain.gain.linearRampToValueAtTime(1, t0 + 0.3);
+  if (largo > 4) { gain.gain.setValueAtTime(1, t0 + largo - 2); gain.gain.linearRampToValueAtTime(0, t0 + largo); }
+  rec.start(1000);
+  src.start(t0, inicio, largo);
+  const timer = setInterval(() => onProg(Math.min(1, Math.max(0, (ctx.currentTime - t0) / largo))), 250);
+  src.onended = () => { clearInterval(timer); onProg(1); setTimeout(() => rec.stop(), 200); };
+  await listo;
+  return new Blob(partes, { type: mime.startsWith("audio/mp4") ? "video/mp4" : "video/webm" });
+}
+
+$("aAudioBtn").addEventListener("click", async () => {
+  const msg = $("aAudioMsg"), file = $("aAudio").files[0];
+  if (!file) { msg.textContent = "Primero elige el archivo de audio."; msg.className = "hint msg-err"; return; }
+  if (!assetsApi || procesando) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) { msg.textContent = "Este navegador no puede preparar audio. Prueba con Chrome."; msg.className = "hint msg-err"; return; }
+  const ctx = new AC();   // se crea en el clic para que el navegador lo permita
+  procesando = true; $("aAudioBtn").disabled = true; $("admSubmit").disabled = true;
+  $("aProg").hidden = false; $("aProgBar").style.width = "0%";
+  msg.className = "hint"; msg.textContent = "Preparando la muestra… tarda lo mismo que dura (unos 30 segundos).";
+  try {
+    const blob = await recortarAudio(ctx, file, Number($("aDesde").value) || 0, 30, f => { $("aProgBar").style.width = Math.round(f * 100) + "%"; });
+    msg.textContent = "Subiendo audio…";
+    const r = await assetsApi.upload(blob);
+    audioForm = r.url || ("/_blob/" + r.id);
+    mostrarAudioForm();
+    msg.textContent = `Audio listo (${Math.round(r.sizeBytes / 1024)} KB). Ahora toca «${$("admSubmit").textContent}».`; msg.className = "hint msg-ok";
+    $("aAudio").value = "";
+  } catch (e) {
+    const code = e && e.code;
+    msg.className = "hint msg-err";
+    msg.textContent = code === "sin_grabador" ? "Este navegador no puede comprimir audio. Prueba con Chrome en tu computadora o celular."
+      : code === "too_large" ? "El audio quedó muy pesado. Prueba con otro archivo."
+      : code === "quota_or_state" ? "Se llenó el espacio de la tienda para archivos."
+      : (e && e.name === "EncodingError") || code === undefined ? "No pude leer ese archivo de audio. Prueba con MP3, M4A o WAV."
+      : "No se pudo subir el audio. Revisa tu conexión e inténtalo otra vez.";
+  } finally {
+    try { ctx.close(); } catch (e) {}
+    procesando = false; $("aAudioBtn").disabled = false; $("admSubmit").disabled = false; $("aProg").hidden = true;
+  }
+});
+$("aAudioQuitar").addEventListener("click", () => { audioForm = ""; mostrarAudioForm(); $("aAudioMsg").textContent = "Audio quitado. Guarda el tema para aplicar el cambio."; $("aAudioMsg").className = "hint"; });
+
+function documentoNuevo() {
+  const json = JSON.stringify(datos).replace(/</g, "\\u003c");
+  const ini = SRC_BODY.indexOf("<title>");
+  const app = SRC_BODY.indexOf('<script id="app">');
+  const fin = SRC_BODY.indexOf("</" + "script>", app) + 9;
+  let cuerpo = SRC_BODY.slice(ini < 0 ? 0 : ini, fin);
+  cuerpo = cuerpo.replace(/(<script[^>]*id="catalogo-data"[^>]*>)[\s\S]*?(<\/script>)/, (m, a, b) => a + json + b);
+  const reset = document.head.querySelector("style")?.textContent || "";
+  return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>' +
+    reset + "</style></head><body>" + cuerpo + "</body></html>";
+}
+
+function estado(texto, clase) { const s = $("admStatus"); s.textContent = texto; s.className = clase || ""; }
+function marcarCambio() {
+  cambios++;
+  estado(`${cambios} ${cambios === 1 ? "cambio" : "cambios"} sin publicar`);
+  $("admPublish").disabled = false;
+  $("adminBtn").textContent = `Administrar catálogo · ${cambios} sin publicar`;
+  render(); pintarAdminLista();
+}
+function nextId() { return datos.partituras.reduce((m, p) => Math.max(m, Number(p.id) || 0), 0) + 1; }
+function instNormal(s) {
+  const n = norm(s).trim();
+  return ORDEN.find(i => norm(i) === n) || ORDEN.find(i => n && norm(i).startsWith(n)) || String(s || "").trim();
+}
+function precioNum(s) { const n = parseFloat(String(s ?? "").replace(/s\/|\s/gi, "").replace(",", ".")); return isFinite(n) && n >= 0 ? n : NaN; }
+
+function pintarAdminLista() {
+  const q = norm($("admSearch").value.trim());
+  const lista = datos.partituras.filter(p => !q || norm([p.titulo, p.genero, p.instrumento].join(" ")).includes(q));
+  $("admCount").textContent = datos.partituras.length;
+  $("admList").innerHTML = lista.length ? lista.map(p =>
+    `<li><span>${esc(p.titulo)}<br><small>${esc(p.instrumento)} · ${esc(p.genero)} · ${soles(p.precio)}${audioSeguro(p.audio) ? ' · <span class="audio-tag">con audio</span>' : ""} · ${vtas(p)} ${vtas(p) === 1 ? "venta" : "ventas"}</small></span>
+     <span class="btns"><button type="button" data-v="${p.id}" aria-label="Sumar una venta a ${esc(p.titulo)}">+1</button><button type="button" data-vm="${p.id}" aria-label="Restar una venta a ${esc(p.titulo)}">−1</button><button type="button" data-ed="${p.id}">Editar</button><button type="button" class="danger" data-del="${p.id}">${borrarPendiente === p.id ? "¿Borrar?" : "Borrar"}</button></span></li>`).join("")
+    : `<li><span class="hint">${datos.partituras.length ? "Ningún tema coincide con la búsqueda." : "Tu catálogo está vacío. Agrega un tema o importa tu lista de Excel."}</span></li>`;
+}
+
+function limpiarForm() {
+  editId = null;
+  ["aTitulo", "aGenero", "aInst", "aTono", "aPrecio", "aFormato", "aDesc", "aAudio"].forEach(id => $(id).value = "");
+  $("aDesde").value = "0"; audioForm = ""; mostrarAudioForm(); $("aAudioMsg").textContent = "";
+  $("admSubmit").textContent = "Agregar al catálogo";
+  $("formSummary").textContent = "Agregar tema";
+  $("admCancel").hidden = true;
+}
+
+$("admForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const titulo = $("aTitulo").value.trim();
+  const instrumento = instNormal($("aInst").value);
+  const precio = precioNum($("aPrecio").value);
+  const msg = $("admMsg");
+  if (procesando) { msg.textContent = "Espera a que termine de prepararse el audio."; msg.className = "hint msg-err"; return; }
+  if (!titulo) { msg.textContent = "Escribe el título del tema."; msg.className = "hint msg-err"; $("aTitulo").focus(); return; }
+  if (!instrumento) { msg.textContent = "Indica el instrumento o formato."; msg.className = "hint msg-err"; $("aInst").focus(); return; }
+  if (isNaN(precio)) { msg.textContent = "Escribe el precio en soles, por ejemplo 10."; msg.className = "hint msg-err"; $("aPrecio").focus(); return; }
+  const item = {
+    id: editId ?? nextId(), titulo, genero: $("aGenero").value.trim(), instrumento,
+    tono: $("aTono").value.trim(), precio, desc: $("aDesc").value.trim(),
+    formato: $("aFormato").value.split(",").map(s => s.trim()).filter(Boolean)
+  };
+  if (audioSeguro(audioForm)) item.audio = audioForm;
+  if (editId != null && vtas(porId(editId))) item.ventas = vtas(porId(editId));
+  if (editId != null) datos.partituras = datos.partituras.map(p => p.id === editId ? item : p);
+  else datos.partituras.unshift(item);
+  msg.textContent = (editId != null ? "Guardado: " : "Agregado: ") + titulo; msg.className = "hint msg-ok";
+  limpiarForm(); marcarCambio(); $("aTitulo").focus();
+});
+$("admCancel").addEventListener("click", () => { limpiarForm(); $("admMsg").textContent = ""; });
+
+$("admList").addEventListener("click", e => {
+  const ed = e.target.closest("[data-ed]"), del = e.target.closest("[data-del]");
+  const vm = e.target.closest("[data-v],[data-vm]");
+  if (vm) {
+    const p = porId(+(vm.dataset.v || vm.dataset.vm)); if (!p) return;
+    p.ventas = Math.max(0, vtas(p) + (vm.dataset.v ? 1 : -1));
+    marcarCambio(); return;
+  }
+  if (ed) {
+    const p = porId(+ed.dataset.ed); if (!p) return;
+    editId = p.id;
+    $("aTitulo").value = p.titulo || ""; $("aGenero").value = p.genero || ""; $("aInst").value = p.instrumento || "";
+    $("aTono").value = p.tono || ""; $("aPrecio").value = p.precio ?? ""; $("aFormato").value = (p.formato || []).join(", "); $("aDesc").value = p.desc || "";
+    audioForm = audioSeguro(p.audio) ? p.audio : ""; mostrarAudioForm(); $("aAudioMsg").textContent = "";
+    $("admSubmit").textContent = "Guardar cambios"; $("formSummary").textContent = "Editar tema: " + p.titulo; $("admCancel").hidden = false;
+    $("secForm").open = true; $("admMsg").textContent = "";
+    $("secForm").scrollIntoView({ behavior: "smooth", block: "start" }); $("aTitulo").focus({ preventScroll: true });
+  } else if (del) {
+    const id = +del.dataset.del;
+    if (borrarPendiente === id) {
+      datos.partituras = datos.partituras.filter(p => p.id !== id);
+      borrarPendiente = null; if (editId === id) limpiarForm(); marcarCambio();
+    } else {
+      borrarPendiente = id; pintarAdminLista();
+      setTimeout(() => { if (borrarPendiente === id) { borrarPendiente = null; pintarAdminLista(); } }, 4000);
+    }
+  }
+});
+$("admSearch").addEventListener("input", pintarAdminLista);
+
+$("impBtn").addEventListener("click", () => {
+  const msg = $("impMsg");
+  const lineas = $("impText").value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (!lineas.length) { msg.textContent = "Pega primero las filas copiadas de Excel."; msg.className = "hint msg-err"; return; }
+  const sep = lineas[0].includes("\t") ? "\t" : (lineas[0].includes(";") ? ";" : ",");
+  const nuevos = [], errores = [];
+  let id = $("impReplace").checked ? 1 : nextId();
+  lineas.forEach((l, i) => {
+    const c = l.split(sep).map(s => s.trim());
+    if (i === 0 && /t[ií]tulo/i.test(c[0])) return;
+    const precio = precioNum(c[4]);
+    if (!c[0] || isNaN(precio)) { errores.push(i + 1); return; }
+    nuevos.push({ id: id++, titulo: c[0], genero: c[1] || "", instrumento: instNormal(c[2]) || "Otros", tono: c[3] || "", precio, desc: c[5] || "", formato: c[6] ? c[6].split(",").map(s => s.trim()).filter(Boolean) : [] });
+  });
+  if (!nuevos.length) { msg.textContent = "No pude leer ningún tema. Revisa que el precio esté en la quinta columna."; msg.className = "hint msg-err"; return; }
+  if ($("impReplace").checked) { datos.partituras = []; datos.config.ejemplo = false; }
+  datos.partituras = datos.partituras.concat(nuevos);
+  $("impText").value = "";
+  msg.textContent = `Se importaron ${nuevos.length} temas.` + (errores.length ? ` Se saltaron las filas ${errores.slice(0, 10).join(", ")}${errores.length > 10 ? "…" : ""} (falta título o precio).` : "");
+  msg.className = "hint msg-ok";
+  marcarCambio();
+});
+
+$("ventaBtn").addEventListener("click", () => {
+  const msg = $("ventaMsg");
+  const lineas = $("ventaText").value.split(/\r?\n/).map(l => l.trim()).filter(l => /^[•\-*]/.test(l));
+  if (!lineas.length) { msg.textContent = "Pega el mensaje del pedido, con las líneas que empiezan con «•»."; msg.className = "hint msg-err"; return; }
+  const sumadas = [], noEncontradas = [];
+  lineas.forEach(l => {
+    let t = l.replace(/^[•\-*]\s*/, "").split(/\s+[—–-]\s+S\/\s*/)[0].trim();
+    let inst = "";
+    const m = t.match(/\s\(([^()]*)\)$/);
+    if (m) { inst = m[1]; t = t.slice(0, m.index).trim(); }
+    const n = norm(t);
+    const p = datos.partituras.find(x => norm(x.titulo) === n && (!inst || norm(x.instrumento) === norm(inst)))
+      || datos.partituras.find(x => norm(x.titulo) === n);
+    if (p) { p.ventas = vtas(p) + 1; sumadas.push(p.titulo); } else noEncontradas.push(t);
+  });
+  if (sumadas.length) { $("ventaText").value = ""; marcarCambio(); }
+  msg.textContent = (sumadas.length ? `Se sumó una venta a ${sumadas.length} ${sumadas.length === 1 ? "partitura" : "partituras"}.` : "")
+    + (noEncontradas.length ? ` No encontré: ${noEncontradas.join(", ")}.` : "");
+  msg.className = "hint " + (noEncontradas.length ? "msg-err" : "msg-ok");
+});
+
+$("cfgBtn").addEventListener("click", () => {
+  let wa = $("cWa").value.replace(/\D/g, "");
+  if (wa.length === 9) wa = "51" + wa;
+  const msg = $("cfgMsg");
+  if (wa.length < 10) { msg.textContent = "Escribe tu número de WhatsApp de 9 dígitos."; msg.className = "hint msg-err"; return; }
+  datos.config.whatsapp = wa;
+  datos.config.yape = $("cYape").value.trim();
+  msg.textContent = "Datos guardados."; msg.className = "hint msg-ok";
+  marcarCambio();
+});
+
+$("admPublish").addEventListener("click", async () => {
+  if (!artifactApi) return;
+  $("admPublish").disabled = true; estado("Publicando…");
+  try {
+    await artifactApi.publish(documentoNuevo());
+    estado("Publicado. La tienda se está actualizando…", "msg-ok");
+  } catch (e) {
+    const code = e && e.code;
+    if (code === "conflict") estado("Hubo otro cambio al mismo tiempo. La página se recargará; vuelve a hacer tu cambio.", "msg-err");
+    else if (code === "not_granted" || code === "not_writer") estado("Esta cuenta no tiene permiso para publicar cambios.", "msg-err");
+    else estado("No se pudo publicar. Revisa tu conexión e inténtalo otra vez.", "msg-err");
+    $("admPublish").disabled = false;
+  }
+});
+
+function abrirAdmin() {
+  $("cWa").value = waNum().replace(/^51(?=\d{9}$)/, "");
+  $("cYape").value = datos.config.yape || "";
+  pintarAdminLista(); $("adminModal").hidden = false; $("closeAdmin").focus();
+}
+function cerrarAdmin() { $("adminModal").hidden = true; }
+$("adminBtn").addEventListener("click", abrirAdmin);
+$("closeAdmin").addEventListener("click", cerrarAdmin);
+
+(async () => {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const user = await window.claude.use("user");
+    const puede = user ? await user.canEdit() : false;
+    if (!puede) return;
+    artifactApi = await window.claude.use("artifact");
+    if (artifactApi) $("adminBtn").hidden = false;
+    assetsApi = await window.claude.use("assets");
+    $("audioField").hidden = !assetsApi;
+  } catch (e) {}
+})();
+
+render();
+</script></body></html>
